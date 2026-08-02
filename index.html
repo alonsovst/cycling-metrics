@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Numbers Behind the Yellow Jersey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #17181A;
+    --bg-raised: #202226;
+    --bg-card: #24262A;
+    --line: #38393E;
+    --ink: #ECEBE7;
+    --ink-dim: #9A9C9F;
+    --ink-faint: #6C6E72;
+    --paper: #EDE9DF;
+    --yellow: #F5C518;
+    --yellow-dim: #6b5c1e;
+    --red: #E4482F;
+    --green: #7FA37F;
+    --blue: #6C8FAE;
+    --radius: 10px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-top:52px;
+  }
+  ::selection{background:var(--yellow);color:#1a1a1a;}
+
+  h1,h2,h3{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:700;
+    letter-spacing:0.01em;
+    margin:0;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.72rem;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--yellow);
+    margin-bottom:0.6rem;
+    display:block;
+  }
+
+  /* ---------- Scroll profile nav (signature element) ---------- */
+  #profile-nav{
+    position:fixed; top:0; left:0; right:0; height:52px;
+    background:rgba(23,24,26,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    z-index:100;
+    display:flex; align-items:center;
+  }
+  #profile-nav svg{width:100%; height:100%; display:block;}
+  .profile-fill{fill:rgba(245,197,24,0.08);}
+  .profile-line{fill:none; stroke:var(--ink-faint); stroke-width:1.5;}
+  .profile-rider{fill:var(--yellow);}
+  .profile-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;
+    fill:var(--ink-dim);
+  }
+  .profile-label.active{fill:var(--yellow);}
+
+  /* ---------- Layout ---------- */
+  .wrap{max-width:760px; margin:0 auto; padding:0 24px;}
+  header.hero{
+    padding:5rem 0 3.5rem;
+    border-bottom:1px solid var(--line);
+  }
+  header.hero h1{
+    font-size:clamp(2.4rem,6vw,3.6rem);
+    line-height:1.02;
+    color:var(--ink);
+  }
+  header.hero h1 span{color:var(--yellow);}
+  header.hero p{
+    color:var(--ink-dim);
+    font-size:1.05rem;
+    max-width:46ch;
+    margin-top:1.1rem;
+    line-height:1.55;
+  }
+
+  section.tool{
+    padding:3.4rem 0;
+    border-bottom:1px solid var(--line);
+    scroll-margin-top:70px;
+  }
+  section.tool h2{
+    font-size:1.9rem;
+    margin-bottom:0.5rem;
+  }
+  section.tool > p.desc{
+    color:var(--ink-dim);
+    max-width:56ch;
+    line-height:1.6;
+    margin:0.6rem 0 2rem;
+    font-size:0.97rem;
+  }
+
+  .card{
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:1.8rem;
+  }
+
+  /* controls */
+  .control-row{
+    display:flex; align-items:center; gap:1rem;
+    margin-bottom:1.2rem; flex-wrap:wrap;
+  }
+  .control-row label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.78rem;
+    color:var(--ink-dim);
+    min-width:120px;
+  }
+  input[type=range]{
+    flex:1; min-width:160px;
+    -webkit-appearance:none;
+    height:4px;
+    background:var(--line);
+    border-radius:4px;
+    outline-offset:6px;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:16px; height:16px;
+    border-radius:50%;
+    background:var(--yellow);
+    cursor:pointer;
+    border:2px solid var(--bg);
+    box-shadow:0 0 0 1px var(--yellow);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:16px; height:16px;
+    border-radius:50%;
+    background:var(--yellow);
+    cursor:pointer;
+    border:2px solid var(--bg);
+  }
+  input[type=number]{
+    width:80px;
+    background:var(--bg-raised);
+    border:1px solid var(--line);
+    color:var(--ink);
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.95rem;
+    padding:0.4rem 0.5rem;
+    border-radius:6px;
+  }
+  input:focus-visible, button:focus-visible{
+    outline:2px solid var(--yellow);
+  }
+  .value-chip{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.85rem;
+    color:var(--yellow);
+    min-width:64px;
+    text-align:right;
+  }
+
+  .readout{
+    display:flex; gap:2rem; flex-wrap:wrap;
+    margin-top:1.6rem;
+    padding-top:1.4rem;
+    border-top:1px dashed var(--line);
+  }
+  .readout .stat-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.7rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    display:block;
+    margin-bottom:0.3rem;
+  }
+  .readout .stat-value{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:700;
+    font-size:2.1rem;
+    color:var(--ink);
+    line-height:1;
+  }
+  .readout .stat-value small{
+    font-size:1rem;
+    color:var(--ink-dim);
+    font-weight:500;
+  }
+  .readout .stat-note{
+    font-size:0.82rem;
+    color:var(--ink-dim);
+    margin-top:0.4rem;
+    max-width:26ch;
+  }
+
+  /* road / rider animation */
+  .road-vis{
+    margin-top:1.8rem;
+    height:70px;
+    position:relative;
+    border-radius:8px;
+    overflow:hidden;
+    background:
+      linear-gradient(var(--bg-raised),var(--bg-raised));
+  }
+  .road-vis .stripe{
+    position:absolute; bottom:22px; left:0; right:0; height:3px;
+    background-image:repeating-linear-gradient(90deg, var(--ink-faint) 0 22px, transparent 22px 44px);
+  }
+  .road-vis .rider{
+    position:absolute; bottom:24px; left:6%;
+    font-size:1.5rem;
+    transition:left 0.25s ease, transform 0.25s ease;
+  }
+  .road-vis .speedlines{
+    position:absolute; bottom:26px; left:0; height:14px;
+    opacity:0.5;
+    background-image:repeating-linear-gradient(90deg, var(--yellow) 0 6px, transparent 6px 16px);
+    transition:width 0.25s ease;
+  }
+
+  /* gradient scale for w/kg and vo2 */
+  .scale-track{
+    position:relative;
+    height:34px;
+    border-radius:6px;
+    margin-top:1.6rem;
+    background:linear-gradient(90deg, #3a4a3a, #5c7a4f, var(--green), var(--yellow), var(--red));
+  }
+  .scale-marker{
+    position:absolute; top:-10px;
+    width:2px; height:54px;
+    background:var(--ink);
+    transition:left 0.2s ease;
+  }
+  .scale-marker::after{
+    content:attr(data-label);
+    position:absolute; top:-22px; left:50%;
+    transform:translateX(-50%);
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.72rem;
+    color:var(--ink);
+    white-space:nowrap;
+    background:var(--bg-card);
+    padding:1px 5px;
+    border-radius:4px;
+    border:1px solid var(--line);
+  }
+  .scale-labels{
+    display:flex; justify-content:space-between;
+    margin-top:0.5rem;
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.65rem;
+    color:var(--ink-faint);
+  }
+  .ref-marker{
+    position:absolute; top:-4px;
+    width:1px; height:42px;
+    background:rgba(255,255,255,0.5);
+  }
+  .ref-marker::after{
+    content:attr(data-tag);
+    position:absolute; bottom:-18px; left:50%;
+    transform:translateX(-50%);
+    font-size:0.6rem;
+    color:var(--ink-dim);
+    white-space:nowrap;
+  }
+
+  /* bar compare (energy) */
+  .bars{
+    display:flex; align-items:flex-end; gap:2.2rem;
+    height:180px; margin-top:2rem;
+    padding-top:1rem;
+  }
+  .bar-col{flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end;}
+  .bar{
+    width:100%; max-width:70px;
+    border-radius:5px 5px 0 0;
+    transition:height 0.3s ease;
+    position:relative;
+  }
+  .bar-col .bar-value{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.85rem;
+    margin-bottom:0.4rem;
+    color:var(--ink);
+  }
+  .bar-col .bar-tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.68rem;
+    color:var(--ink-dim);
+    margin-top:0.6rem;
+    text-align:center;
+  }
+
+  /* glossary */
+  .glossary-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+    gap:0.9rem;
+    margin-top:1.5rem;
+  }
+  .flip-card{
+    perspective:1000px;
+    height:130px;
+  }
+  .flip-inner{
+    position:relative; width:100%; height:100%;
+    transition:transform 0.5s;
+    transform-style:preserve-3d;
+    cursor:pointer;
+  }
+  .flip-card.flipped .flip-inner{transform:rotateY(180deg);}
+  .flip-front, .flip-back{
+    position:absolute; inset:0;
+    backface-visibility:hidden;
+    border-radius:var(--radius);
+    border:1px solid var(--line);
+    padding:1rem;
+    display:flex; flex-direction:column; justify-content:center;
+  }
+  .flip-front{background:var(--bg-card);}
+  .flip-front .term{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:700;
+    font-size:1.3rem;
+  }
+  .flip-front .hint{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.68rem;
+    color:var(--ink-faint);
+    margin-top:0.5rem;
+  }
+  .flip-back{
+    background:var(--bg-raised);
+    transform:rotateY(180deg);
+    font-size:0.82rem;
+    color:var(--ink-dim);
+    line-height:1.4;
+  }
+  .flip-back strong{color:var(--ink);}
+
+  footer{
+    padding:3rem 0 5rem;
+    color:var(--ink-faint);
+    font-size:0.8rem;
+    line-height:1.6;
+  }
+  footer a{color:var(--ink-dim);}
+
+  @media (max-width:600px){
+    .control-row label{min-width:100%;}
+    .bars{gap:1rem;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; scroll-behavior:auto !important;}
+  }
+</style>
+</head>
+<body>
+
+<nav id="profile-nav" aria-label="Section progress">
+  <svg viewBox="0 0 1000 52" preserveAspectRatio="none" id="profile-svg">
+    <path class="profile-fill" d="M0,52 L0,40 L120,30 L260,34 L400,14 L560,20 L700,6 L850,16 L1000,10 L1000,52 Z"></path>
+    <path class="profile-line" d="M0,40 L120,30 L260,34 L400,14 L560,20 L700,6 L850,16 L1000,10"></path>
+    <circle id="profile-dot" class="profile-rider" cx="0" cy="40" r="5"></circle>
+    <text class="profile-label" data-sec="speed" x="120" y="46">SPEED</text>
+    <text class="profile-label" data-sec="wkg" x="400" y="30">W/KG</text>
+    <text class="profile-label" data-sec="vo2" x="700" y="24">VO2</text>
+    <text class="profile-label" data-sec="energy" x="900" y="26">FUEL</text>
+  </svg>
+</nav>
+
+<div class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">A field guide, built from Stage 6 of the 2026 Tour</span>
+  <h1>The numbers behind the <span>yellow jersey</span></h1>
+  <p>Move the sliders. Every metric here is the same one that put Tadej Pogačar 6.4 W/kg up the Tourmalet — you're just testing it at human scale first.</p>
+</header>
+
+<!-- SECTION 1: SPEED -->
+<section class="tool" id="speed">
+  <span class="eyebrow">01 · Power → Speed</span>
+  <h2>Why doubling your effort doesn't double your speed</h2>
+  <p class="desc">Air resistance grows with the <em>cube</em> of speed. So going twice as fast on flat ground takes roughly eight times the power — not two. Drag this slider and watch the return on effort shrink.</p>
+
+  <div class="card">
+    <div class="control-row">
+      <label for="wattSlider">Your power</label>
+      <input type="range" id="wattSlider" min="50" max="500" value="150" step="5">
+      <span class="value-chip"><span id="wattVal">150</span> W</span>
+    </div>
+
+    <div class="road-vis">
+      <div class="stripe"></div>
+      <div class="speedlines" id="speedlines" style="width:0px;"></div>
+      <div class="rider" id="rider">🚴</div>
+    </div>
+
+    <div class="readout">
+      <div>
+        <span class="stat-label">Speed</span>
+        <span class="stat-value"><span id="speedVal">25</span><small> km/h</small></span>
+        <p class="stat-note" id="speedNote">Comfortable pace for a fit rider.</p>
+      </div>
+      <div>
+        <span class="stat-label">To go 2× as fast</span>
+        <span class="stat-value"><span id="doublePower">~8×</span></span>
+        <p class="stat-note">the power is needed — this is why aerodynamics matter more than raw strength once you're fast.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2: W/KG -->
+<section class="tool" id="wkg">
+  <span class="eyebrow">02 · Power-to-weight</span>
+  <h2>The number that actually decides a mountain stage</h2>
+  <p class="desc">Raw watts favor bigger riders. Divide by body weight and you get the fair comparison — the one that matters the moment the road tilts upward.</p>
+
+  <div class="card">
+    <div class="control-row">
+      <label for="weightInput">Your weight</label>
+      <input type="number" id="weightInput" value="70" min="30" max="150"> <span class="value-chip">kg</span>
+    </div>
+    <div class="control-row">
+      <label for="powerInput">Sustained power</label>
+      <input type="number" id="powerInput" value="220" min="20" max="500"> <span class="value-chip">watts</span>
+    </div>
+
+    <div class="scale-track" id="wkgTrack">
+      <div class="ref-marker" style="left:88%" data-tag="Pogačar · Tourmalet 6.4"></div>
+      <div class="scale-marker" id="wkgMarker" data-label="you" style="left:20%"></div>
+    </div>
+    <div class="scale-labels">
+      <span>1.5</span><span>2.5</span><span>3.5</span><span>4.5</span><span>5.5</span><span>6.5+</span>
+    </div>
+
+    <div class="readout">
+      <div>
+        <span class="stat-label">Your ratio</span>
+        <span class="stat-value"><span id="wkgVal">3.1</span><small> W/kg</small></span>
+      </div>
+      <div>
+        <span class="stat-label">Bracket</span>
+        <span class="stat-value" style="font-size:1.4rem;" id="wkgBracket">Recreational cyclist</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: VO2 MAX -->
+<section class="tool" id="vo2">
+  <span class="eyebrow">03 · VO2 Max</span>
+  <h2>The size of the engine — and why it isn't everything</h2>
+  <p class="desc">VO2 max sets your aerobic ceiling. But what wins races is how much of that ceiling you can actually hold for an hour. Adjust both and watch the gap between "big engine" and "race-winning engine."</p>
+
+  <div class="card">
+    <div class="control-row">
+      <label for="vo2Slider">VO2 max</label>
+      <input type="range" id="vo2Slider" min="25" max="97" value="50" step="1">
+      <span class="value-chip"><span id="vo2Val">50</span></span>
+    </div>
+    <div class="control-row">
+      <label for="sustainSlider">% sustainable / hr</label>
+      <input type="range" id="sustainSlider" min="40" max="92" value="60" step="1">
+      <span class="value-chip"><span id="sustainVal">60</span>%</span>
+    </div>
+
+    <div class="scale-track" id="vo2Track">
+      <div class="ref-marker" style="left:94%" data-tag="Pogačar-tier ~88"></div>
+      <div class="scale-marker" id="vo2Marker" data-label="you" style="left:25%"></div>
+    </div>
+    <div class="scale-labels">
+      <span>25</span><span>40</span><span>55</span><span>70</span><span>85</span><span>97</span>
+    </div>
+
+    <div class="readout">
+      <div>
+        <span class="stat-label">Effective 1-hour capacity</span>
+        <span class="stat-value"><span id="effectiveVal">30</span><small> ml/kg/min</small></span>
+        <p class="stat-note">what you can actually use, not just what you have.</p>
+      </div>
+      <div>
+        <span class="stat-label">Category</span>
+        <span class="stat-value" style="font-size:1.4rem;" id="vo2Bracket">Sedentary</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: ENERGY -->
+<section class="tool" id="energy">
+  <span class="eyebrow">04 · Fuel burned</span>
+  <h2>Why pros eat while racing, not after</h2>
+  <p class="desc">Your body converts food energy into pedaling work at roughly 25% efficiency — so every kJ of work costs about 4 kcal from your reserves. Set a ride length and power to see where you land next to a Tour stage.</p>
+
+  <div class="card">
+    <div class="control-row">
+      <label for="hoursInput">Ride duration</label>
+      <input type="number" id="hoursInput" value="1.5" min="0.25" max="7" step="0.25"> <span class="value-chip">hours</span>
+    </div>
+    <div class="control-row">
+      <label for="avgWattInput">Average power</label>
+      <input type="number" id="avgWattInput" value="180" min="50" max="420"> <span class="value-chip">watts</span>
+    </div>
+
+    <div class="bars">
+      <div class="bar-col">
+        <span class="bar-value" id="dailyBaseVal">2200</span>
+        <div class="bar" id="barBase" style="height:60px; background:var(--blue);"></div>
+        <span class="bar-tag">Average adult<br>daily burn</span>
+      </div>
+      <div class="bar-col">
+        <span class="bar-value" id="userBurnVal">720</span>
+        <div class="bar" id="barUser" style="height:40px; background:var(--green);"></div>
+        <span class="bar-tag">Your ride<br>(kcal)</span>
+      </div>
+      <div class="bar-col">
+        <span class="bar-value">6000</span>
+        <div class="bar" style="height:160px; background:var(--yellow);"></div>
+        <span class="bar-tag">Tour rider ·<br>hard mountain stage</span>
+      </div>
+    </div>
+    <p class="stat-note" style="margin-top:1.2rem;">That's roughly <span id="stageMultiple" class="mono" style="color:var(--ink);">8×</span> your ride's energy cost, in a single day — repeated for up to three weeks.</p>
+  </div>
+</section>
+
+<!-- GLOSSARY -->
+<section class="tool" id="glossary" style="border-bottom:none;">
+  <span class="eyebrow">Reference</span>
+  <h2>Quick glossary</h2>
+  <p class="desc">Tap a card to flip it.</p>
+
+  <div class="glossary-grid" id="glossaryGrid"></div>
+</section>
+
+<footer>
+  Speed and W/kg figures are approximations for teaching purposes, calibrated against commonly cited flat-road power curves and Tadej Pogačar's estimated Stage 6 Col du Tourmalet effort at the 2026 Tour de France (~410 W, ~6.4 W/kg, ~1,875 m/h VAM). Individual physiology, bike setup, wind, and road surface all shift real-world numbers.
+</footer>
+
+</div>
+
+<script>
+// ---------- Section 1: Power -> Speed ----------
+const wattSlider = document.getElementById('wattSlider');
+const speedVal = document.getElementById('speedVal');
+const wattVal = document.getElementById('wattVal');
+const rider = document.getElementById('rider');
+const speedlines = document.getElementById('speedlines');
+const speedNote = document.getElementById('speedNote');
+const doublePowerEl = document.getElementById('doublePower');
+
+function powerToSpeed(p){
+  // calibrated cube-root style model matching ~100W:25kmh ... ~500W:45kmh
+  return 5.4 * Math.cbrt(p);
+}
+function updateSpeed(){
+  const p = parseFloat(wattSlider.value);
+  wattVal.textContent = p;
+  const v = powerToSpeed(p);
+  speedVal.textContent = v.toFixed(1);
+  const pct = Math.min(1, (p-50)/450);
+  rider.style.left = (6 + pct*82) + '%';
+  speedlines.style.width = (10 + pct*90) + 'px';
+  if(p < 120) speedNote.textContent = "Comfortable pace for a fit rider.";
+  else if(p < 220) speedNote.textContent = "A strong, steady club-ride pace.";
+  else if(p < 320) speedNote.textContent = "Serious amateur racer territory.";
+  else if(p < 400) speedNote.textContent = "Pro domestique cruising speed.";
+  else speedNote.textContent = "Tour de France breakaway pace.";
+  doublePowerEl.textContent = "~8×";
+}
+wattSlider.addEventListener('input', updateSpeed);
+updateSpeed();
+
+// ---------- Section 2: W/kg ----------
+const weightInput = document.getElementById('weightInput');
+const powerInput = document.getElementById('powerInput');
+const wkgVal = document.getElementById('wkgVal');
+const wkgBracket = document.getElementById('wkgBracket');
+const wkgMarker = document.getElementById('wkgMarker');
+
+function wkgToPct(wkg){
+  // scale 1.5 -> 6.5+
+  return Math.min(100, Math.max(0, ((wkg-1.5)/5)*100));
+}
+function updateWkg(){
+  const w = parseFloat(weightInput.value)||1;
+  const p = parseFloat(powerInput.value)||0;
+  const wkg = p/w;
+  wkgVal.textContent = wkg.toFixed(2);
+  wkgMarker.style.left = wkgToPct(wkg) + '%';
+  let bracket;
+  if(wkg < 2) bracket = "Untrained";
+  else if(wkg < 3) bracket = "Recreational cyclist";
+  else if(wkg < 4) bracket = "Strong amateur";
+  else if(wkg < 5) bracket = "Amateur racer, near-pro";
+  else if(wkg < 5.8) bracket = "Pro domestique";
+  else bracket = "Tour GC contender territory";
+  wkgBracket.textContent = bracket;
+}
+weightInput.addEventListener('input', updateWkg);
+powerInput.addEventListener('input', updateWkg);
+updateWkg();
+
+// ---------- Section 3: VO2 max ----------
+const vo2Slider = document.getElementById('vo2Slider');
+const sustainSlider = document.getElementById('sustainSlider');
+const vo2Val = document.getElementById('vo2Val');
+const sustainVal = document.getElementById('sustainVal');
+const effectiveVal = document.getElementById('effectiveVal');
+const vo2Bracket = document.getElementById('vo2Bracket');
+const vo2Marker = document.getElementById('vo2Marker');
+
+function vo2ToPct(v){
+  return Math.min(100, Math.max(0, ((v-25)/72)*100));
+}
+function updateVo2(){
+  const v = parseFloat(vo2Slider.value);
+  const s = parseFloat(sustainSlider.value);
+  vo2Val.textContent = v;
+  sustainVal.textContent = s;
+  const eff = v * (s/100);
+  effectiveVal.textContent = eff.toFixed(0);
+  vo2Marker.style.left = vo2ToPct(v) + '%';
+  let bracket;
+  if(v < 40) bracket = "Sedentary";
+  else if(v < 55) bracket = "Fit recreational";
+  else if(v < 65) bracket = "Competitive amateur";
+  else if(v < 80) bracket = "Elite endurance athlete";
+  else if(v < 90) bracket = "Tour de France pro";
+  else bracket = "Historic outlier";
+  vo2Bracket.textContent = bracket;
+}
+vo2Slider.addEventListener('input', updateVo2);
+sustainSlider.addEventListener('input', updateVo2);
+updateVo2();
+
+// ---------- Section 4: Energy ----------
+const hoursInput = document.getElementById('hoursInput');
+const avgWattInput = document.getElementById('avgWattInput');
+const userBurnVal = document.getElementById('userBurnVal');
+const barUser = document.getElementById('barUser');
+const stageMultiple = document.getElementById('stageMultiple');
+const MAX_BAR_H = 170;
+
+function updateEnergy(){
+  const h = parseFloat(hoursInput.value)||0;
+  const p = parseFloat(avgWattInput.value)||0;
+  const kJ = p * h * 3600 / 1000;
+  const kcal = kJ * 4 * 0.239; // kJ work -> kcal metabolic cost approximation (~1kJ work ≈ ~0.96kcal metabolic w/ 25% eff -> simplified)
+  const kcalRounded = Math.round(kJ * 0.98); // simplified: roughly kJ of work ≈ kcal burned at ~25% efficiency (1kcal=4.184kJ, /0.25 eff ≈ ~0.96)
+  userBurnVal.textContent = kcalRounded;
+  const barHeight = Math.min(MAX_BAR_H, Math.max(6, (kcalRounded/6000)*MAX_BAR_H));
+  barUser.style.height = barHeight + 'px';
+  const multiple = kcalRounded > 0 ? (6000/kcalRounded) : 0;
+  stageMultiple.textContent = multiple >= 1 ? multiple.toFixed(1)+'×' : (1/multiple).toFixed(1)+'× smaller';
+}
+hoursInput.addEventListener('input', updateEnergy);
+avgWattInput.addEventListener('input', updateEnergy);
+updateEnergy();
+
+// ---------- Glossary ----------
+const terms = [
+  {term:"Watt (W)", hint:"rate of effort", def:"How fast you're doing work right now — like speed, but for energy output. 100W ≈ a bright old lightbulb's draw, produced by your legs instead."},
+  {term:"kJ / kcal", hint:"total energy", def:"The distance to a watt's speed: total energy used over a ride. Work in kJ costs roughly 4× that in food energy (kcal), since your body is only ~25% efficient."},
+  {term:"FTP", hint:"threshold power", def:"Functional Threshold Power — the highest power you can sustain for about one hour before you fully blow up. The go-to fitness benchmark in cycling."},
+  {term:"W/kg", hint:"power-to-weight", def:"Power divided by body weight. Levels the field between big and small riders — and is what decides who wins on a climb, where gravity is the opponent."},
+  {term:"VO2 max", hint:"aerobic ceiling", def:"Max rate your body can use oxygen, in ml/kg/min. Sets the hard ceiling on sustainable power — largely genetic, trainable by roughly 10–20%."},
+  {term:"VAM", hint:"climb rate", def:"Vertical meters climbed per hour. A fit amateur might hit 800–1,000 m/h; Pogačar's 2026 Tourmalet effort hit an estimated 1,875 m/h."},
+  {term:"CdA", hint:"aerodynamic drag", def:"Your effective wind-resistance area. Since drag scales with speed cubed, shaving CdA can matter as much as adding raw power at race speeds."},
+  {term:"TSS", hint:"training stress", def:"Training Stress Score — quantifies how hard an entire ride was, factoring in how variable the effort was, not just average power."}
+];
+const grid = document.getElementById('glossaryGrid');
+terms.forEach((t,i)=>{
+  const card = document.createElement('div');
+  card.className = 'flip-card';
+  card.innerHTML = `
+    <div class="flip-inner">
+      <div class="flip-front">
+        <div class="term">${t.term}</div>
+        <div class="hint">${t.hint}</div>
+      </div>
+      <div class="flip-back"><span>${t.def}</span></div>
+    </div>`;
+  card.addEventListener('click', ()=>card.classList.toggle('flipped'));
+  card.setAttribute('tabindex','0');
+  card.setAttribute('role','button');
+  card.setAttribute('aria-label', 'Flip card: '+t.term);
+  card.addEventListener('keydown', (e)=>{
+    if(e.key==='Enter' || e.key===' '){ e.preventDefault(); card.classList.toggle('flipped'); }
+  });
+  grid.appendChild(card);
+});
+
+// ---------- Profile nav scroll progress ----------
+const dot = document.getElementById('profile-dot');
+const pathEl = document.querySelector('#profile-svg .profile-line');
+const pathLen = pathEl.getTotalLength();
+const labels = document.querySelectorAll('.profile-label');
+const sectionIds = ['speed','wkg','vo2','energy'];
+
+function updateProfile(){
+  const doc = document.documentElement;
+  const scrollTop = doc.scrollTop || document.body.scrollTop;
+  const scrollHeight = (doc.scrollHeight - doc.clientHeight) || 1;
+  const pct = Math.min(1, Math.max(0, scrollTop/scrollHeight));
+  const pt = pathEl.getPointAtLength(pct*pathLen);
+  dot.setAttribute('cx', pt.x);
+  dot.setAttribute('cy', pt.y);
+
+  let current = sectionIds[0];
+  for(const id of sectionIds){
+    const el = document.getElementById(id);
+    const rect = el.getBoundingClientRect();
+    if(rect.top < window.innerHeight*0.5) current = id;
+  }
+  labels.forEach(l=>{
+    l.classList.toggle('active', l.dataset.sec===current);
+  });
+}
+window.addEventListener('scroll', updateProfile, {passive:true});
+window.addEventListener('resize', updateProfile);
+updateProfile();
+</script>
+
+</body>
+</html>
